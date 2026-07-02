@@ -1,0 +1,80 @@
+# =============================================================================
+# Catalogue de donnees (RAG) — injecte au LLM pour generer le SQL.
+#
+# >>> C'EST LE FICHIER QUE LA PERSONNE 2 (modelisation) REMPLIT/AJUSTE <<<
+# Plus les descriptions sont claires, meilleur est le text-to-SQL (cf. fiche,
+# section 12 : "Qualite du schema injecte").
+#
+# Il suit le schema en etoile de la fiche (section 6).
+# =============================================================================
+
+tables:
+  - name: dim_edition
+    description: "Une edition de Coupe du Monde (une ligne par annee)."
+    columns:
+      - { name: id_edition, type: int,    description: "Cle primaire de l'edition." }
+      - { name: annee,       type: int,    description: "Annee de la Coupe du Monde (ex: 1998, 2018)." }
+      - { name: pays_hote,   type: string, description: "Pays organisateur de l'edition." }
+
+  - name: dim_equipe
+    description: "Une equipe nationale."
+    columns:
+      - { name: id_equipe,     type: int,    description: "Cle primaire de l'equipe." }
+      - { name: pays,          type: string, description: "Nom du pays de l'equipe." }
+      - { name: confederation, type: string, description: "Confederation (UEFA, CONMEBOL, CAF, AFC, CONCACAF, OFC)." }
+
+  - name: dim_joueur
+    description: "Un joueur."
+    columns:
+      - { name: id_joueur, type: int,    description: "Cle primaire du joueur." }
+      - { name: nom,       type: string, description: "Nom complet du joueur." }
+      - { name: poste,     type: string, description: "Poste (Gardien, Defenseur, Milieu, Attaquant)." }
+
+  - name: fait_match
+    description: "Un match joue lors d'une edition. Table de faits centrale."
+    columns:
+      - { name: id_match,      type: int,    description: "Cle primaire du match." }
+      - { name: id_edition,    type: int,    description: "Reference vers dim_edition (l'edition du match)." }
+      - { name: id_equipe_dom, type: int,    description: "Reference vers dim_equipe : equipe a domicile." }
+      - { name: id_equipe_ext, type: int,    description: "Reference vers dim_equipe : equipe a l'exterieur." }
+      - { name: score_dom,     type: int,    description: "Buts marques par l'equipe a domicile." }
+      - { name: score_ext,     type: int,    description: "Buts marques par l'equipe a l'exterieur." }
+      - { name: phase,         type: string, description: "Phase du match (Groupe, Huitieme, Quart, Demi, Finale)." }
+
+  - name: fait_but
+    description: "Un but marque pendant un match. Grain le plus fin (une ligne par but)."
+    columns:
+      - { name: id_but,    type: int,    description: "Cle primaire du but." }
+      - { name: id_match,  type: int,    description: "Reference vers fait_match (le match ou le but est marque)." }
+      - { name: id_joueur, type: int,    description: "Reference vers dim_joueur (le buteur)." }
+      - { name: minute,    type: int,    description: "Minute du but (1 a 120)." }
+      - { name: periode,   type: string, description: "Periode: '1ere', '2eme', 'prolongation'." }
+
+# Exemples question -> SQL (few-shot). Aident le LLM a generaliser.
+# La Personne 2 en fournit 3-4 de "reference".
+examples:
+  - question: "Combien de buts ont ete marques a chaque edition ?"
+    sql: |
+      SELECT e.annee, COUNT(*) AS nb_buts
+      FROM fait_but b
+      JOIN fait_match m ON b.id_match = m.id_match
+      JOIN dim_edition e ON m.id_edition = e.id_edition
+      GROUP BY e.annee
+      ORDER BY e.annee
+
+  - question: "Quels sont les 5 meilleurs buteurs toutes editions confondues ?"
+    sql: |
+      SELECT j.nom, COUNT(*) AS nb_buts
+      FROM fait_but b
+      JOIN dim_joueur j ON b.id_joueur = j.id_joueur
+      GROUP BY j.nom
+      ORDER BY nb_buts DESC
+      LIMIT 5
+
+  - question: "Combien de buts ont ete marques en seconde periode depuis 2000 ?"
+    sql: |
+      SELECT COUNT(*) AS nb_buts
+      FROM fait_but b
+      JOIN fait_match m ON b.id_match = m.id_match
+      JOIN dim_edition e ON m.id_edition = e.id_edition
+      WHERE b.periode = '2eme' AND e.annee >= 2000

@@ -1,0 +1,110 @@
+# =============================================================================
+# FORMULAIRE A REMPLIR PAR LA PERSONNE 2 (modelisation dimensionnelle)
+# -----------------------------------------------------------------------------
+# But : ce fichier decrit EXACTEMENT tes vraies tables Gold PostgreSQL.
+# Il est injecte au LLM pour qu'il genere le bon SQL (partie text-to-SQL / P3).
+#
+# REGLES IMPORTANTES :
+#   1. Les noms de tables/colonnes doivent etre EXACTEMENT ceux de ta base
+#      (minuscules, snake_case, sans guillemets). Copie-les depuis tes CREATE TABLE.
+#   2. Remplace TOUS les "A_COMPLETER". Ne laisse rien de vide.
+#   3. Pour les colonnes categorielles (periode, phase, poste, confederation...),
+#      donne la LISTE EXACTE des valeurs presentes en base (fais un
+#      SELECT DISTINCT). C'est essentiel : sinon le LLM invente les valeurs.
+#   4. Si ta structure differe (colonnes en plus/en moins, autres tables comme
+#      dim_stade), ajoute/retire des blocs en gardant le meme format.
+#   5. Quand c'est fini, renvoie ce fichier a P3 : il le depose tel quel sous
+#      nl2sql/catalog.yaml. C'est le SEUL point de synchro entre nos parties.
+#
+# Rappel du schema en etoile de reference (fiche section 6), a ajuster au reel :
+#   dim_edition, dim_equipe, dim_joueur  (+ dim_stade ?)
+#   fait_match, fait_but
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Infos techniques (repond en commentaire ici, ne casse pas le YAML) :
+#   - Schema PostgreSQL des tables ?  public  /  autre : A_COMPLETER
+#   - Les donnees sont-elles chargees ?  oui / non : A_COMPLETER
+#   - Date de gel des noms de tables/colonnes : A_COMPLETER
+# -----------------------------------------------------------------------------
+
+tables:
+
+  - name: dim_edition            # <-- nom EXACT de la table
+    description: "A_COMPLETER (1 phrase : que represente une ligne ?)"
+    columns:
+      - { name: id_edition, type: int,    description: "A_COMPLETER" }
+      - { name: annee,      type: int,    description: "A_COMPLETER" }
+      - { name: pays_hote,  type: string, description: "A_COMPLETER" }
+      # ajoute ici toute colonne supplementaire de ta vraie table
+
+  - name: dim_equipe
+    description: "A_COMPLETER"
+    columns:
+      - { name: id_equipe,     type: int,    description: "A_COMPLETER" }
+      - { name: pays,          type: string, description: "A_COMPLETER" }
+      - name: confederation
+        type: string
+        description: "A_COMPLETER"
+        valeurs_possibles: [A_COMPLETER]   # ex: [UEFA, CONMEBOL, CAF, AFC, CONCACAF, OFC]
+
+  - name: dim_joueur
+    description: "A_COMPLETER"
+    columns:
+      - { name: id_joueur, type: int,    description: "A_COMPLETER" }
+      - { name: nom,       type: string, description: "A_COMPLETER" }
+      - name: poste
+        type: string
+        description: "A_COMPLETER"
+        valeurs_possibles: [A_COMPLETER]   # ex: [Gardien, Defenseur, Milieu, Attaquant]
+
+  # >>> Si tu as une dimension stade, decommente et complete :
+  # - name: dim_stade
+  #   description: "A_COMPLETER"
+  #   columns:
+  #     - { name: id_stade, type: int,    description: "A_COMPLETER" }
+  #     - { name: nom,      type: string, description: "A_COMPLETER" }
+  #     - { name: ville,    type: string, description: "A_COMPLETER" }
+
+  - name: fait_match
+    description: "A_COMPLETER (grain : une ligne = un match ?)"
+    columns:
+      - { name: id_match,      type: int, description: "A_COMPLETER" }
+      - { name: id_edition,    type: int, description: "A_COMPLETER (FK -> dim_edition)" }
+      - { name: id_equipe_dom, type: int, description: "A_COMPLETER (FK -> dim_equipe, equipe domicile)" }
+      - { name: id_equipe_ext, type: int, description: "A_COMPLETER (FK -> dim_equipe, equipe exterieur)" }
+      - { name: score_dom,     type: int, description: "A_COMPLETER" }
+      - { name: score_ext,     type: int, description: "A_COMPLETER" }
+      - name: phase
+        type: string
+        description: "A_COMPLETER"
+        valeurs_possibles: [A_COMPLETER]   # ex: [Groupe, Huitieme, Quart, Demi, Finale]
+
+  - name: fait_but
+    description: "A_COMPLETER (grain : une ligne = un but ? CSC et tirs au but inclus ou non ?)"
+    columns:
+      - { name: id_but,    type: int, description: "A_COMPLETER" }
+      - { name: id_match,  type: int, description: "A_COMPLETER (FK -> fait_match)" }
+      - { name: id_joueur, type: int, description: "A_COMPLETER (FK -> dim_joueur, le buteur)" }
+      - { name: minute,    type: int, description: "A_COMPLETER" }
+      - name: periode
+        type: string
+        description: "A_COMPLETER"
+        valeurs_possibles: [A_COMPLETER]   # ex: ['1ere', '2eme', 'prolongation']
+
+# -----------------------------------------------------------------------------
+# 3 a 4 exemples question (francais) -> SQL VALIDE sur ta base.
+# Ils aident le LLM a generaliser. Verifie que chaque SQL tourne vraiment.
+# -----------------------------------------------------------------------------
+examples:
+  - question: "A_COMPLETER (ex: Combien de buts a chaque edition ?)"
+    sql: |
+      A_COMPLETER
+
+  - question: "A_COMPLETER"
+    sql: |
+      A_COMPLETER
+
+  - question: "A_COMPLETER"
+    sql: |
+      A_COMPLETER
