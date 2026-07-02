@@ -1,0 +1,63 @@
+# models/marts/schema.yml
+version: 2
+models:
+  - name: dim_equipe
+    description: "Dimension équipe — une équipe par tournoi"
+    columns:
+      - name: team_id
+        tests: [not_null]
+
+  - name: dim_joueur
+    description: "Dimension joueur"
+    columns:
+      - name: player_id
+        tests: [unique, not_null]
+
+  - name: dim_tournoi
+    description: "Dimension tournoi (édition de la compétition)"
+    columns:
+      - name: tournament_id
+        tests: [unique, not_null]
+
+  - name: dim_stade
+    description: "Dimension stade"
+    columns:
+      - name: stadium_id
+        tests: [not_null]
+
+  - name: fait_match
+    description: "Table de faits — un match par ligne"
+    columns:
+      - name: match_id
+        tests: [unique, not_null]
+      - name: tournament_id
+        tests:
+          - relationships:
+              to: ref('dim_tournoi')
+              field: tournament_id
+      - name: home_team_id
+        tests:
+          - relationships:
+              to: ref('dim_equipe')
+              field: team_id
+      - name: away_team_id
+        tests:
+          - relationships:
+              to: ref('dim_equipe')
+              field: team_id
+
+  - name: fait_but
+    description: "Table de faits — un but par ligne"
+    columns:
+      - name: goal_id
+        tests: [unique, not_null]
+      - name: match_id
+        tests:
+          - relationships:
+              to: ref('fait_match')
+              field: match_id
+      - name: player_id
+        tests:
+          - relationships:
+              to: ref('dim_joueur')
+              field: player_id
