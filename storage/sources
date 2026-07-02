@@ -1,0 +1,21 @@
+sources:
+
+  matches:
+    type: csv
+    url: https://datahub.io/football/worldcup/r/matches.csv
+
+  goals:
+    type: csv
+    url: https://datahub.io/football/worldcup/r/goals.csv
+
+  teams:
+    type: csv
+    url: https://datahub.io/football/worldcup/r/teams.csv
+
+  worldcup_json:
+    type: json
+    url: https://raw.githubusercontent.com/openfootball/worldcup.json/master/2022/worldcup.json
+
+  raw_text:
+    type: text
+    url: https://raw.githubusercontent.com/openfootball/worldcup/master/2022--qatar/cup.txt"
