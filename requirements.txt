@@ -3,3 +3,5 @@ pandas
 requests
 pyarrow
 kafka-python
+confluent-kafka
+fastavro

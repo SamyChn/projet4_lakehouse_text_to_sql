@@ -1,0 +1,30 @@
+{
+  "type": "record",
+  "namespace": "worldcup",
+  "name": "MatchEvent",
+
+  "fields": [
+
+    {"name":"match_id","type":"int"},
+    {"name":"home_team","type":"string"},
+    {"name":"away_team","type":"string"},
+    {"name":"home_score","type":"int"},
+    {"name":"away_score","type":"int"},
+    {"name":"minute","type":"int"},
+
+    {
+      "name":"event_type",
+
+      "type":{
+        "type":"enum",
+        "name":"EventType",
+        "symbols":[
+          "goal",
+          "foul",
+          "yellow_card"
+        ]
+      }
+    }
+
+  ]
+}
