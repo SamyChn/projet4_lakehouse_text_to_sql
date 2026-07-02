@@ -2,3 +2,4 @@ minio
 pandas
 requests
 pyarrow
+kafka-python
